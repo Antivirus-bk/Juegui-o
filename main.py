@@ -29,7 +29,7 @@ while not salir:
 
 pygame.quit()
 
-## prueba de sprite
+## prueba de spritem tatata
 
 
 
