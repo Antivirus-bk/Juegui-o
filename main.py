@@ -1,9 +1,22 @@
 import pygame, sys
+pygame.init()
+clock=pygame.time.Clock()
+ventana= pygame.display.set_mode((800,500))
+#fondo= pygame.image.load("personaje_prueba.png")  #esto carga el fondo
+pygame.display.set_caption("salvar.mob()")
+clock=pygame.time.Clock()
+pygame.mouse.set_visible(True)
+
+
+#TEXTO
+fuente= pygame.font.Font(None, 55)
+Inicio_texto = 'INICIAR'
+rect_inicio=pygame.Rect(330,250,150,40)
 
 #ESCENARIO
 class Estado_Juego():
     def __init__(self):
-        self.state= 'intro'
+        self.state = 'intro'
 
     def intro(self):
         for event in pygame.event.get():
@@ -11,49 +24,38 @@ class Estado_Juego():
                 pygame.quit()
                 sys.exit()
             if event.type==pygame.MOUSEBUTTONDOWN:
-                self.state== 'juego_principal'
+                 if rect_inicio.collidepoint(event.pos):
+                      self.state = 'juego_principal'
 
-                        
+            
+        
+        pygame.draw.rect(ventana, (0, 0, 0), rect_inicio, 3)
+        boton_inicio= fuente.render(Inicio_texto,True, (255,0,0))
+        ventana.blit(boton_inicio, (rect_inicio.x +3, rect_inicio.y+3))
         pygame.display.flip()
-        #ventana.blit(iniciar_texto(800/2,500/2))
          
 
     def juego_principal(self):
         for event in pygame.event.get():
                 if event.type==pygame.QUIT:
                     pygame.quit()
-                    sys.exit()          
-        personaje_grupo.draw(ventana)            #pinta en pantalla los sprites
-        personaje_grupo.update()
+                    sys.exit()     
+
         pygame.display.flip()
+        personaje_grupo.draw(ventana)            #pinta en pantalla los sprites
+        
 
     def controlador_escenario(self):
-         if self.state=='juego_principal':
+         if self.state =='juego_principal':
              self.juego_principal() 
-         if self.state== 'intro':
+         if self.state == 'intro':
               self.intro()
 
 
 estado_juego= Estado_Juego()
 
 
-
-
-
-pygame.init()
-clock=pygame.time.Clock()
-ventana= pygame.display.set_mode((800,500))
-#fondo= pygame.image.load("personaje_prueba.png")  #esto carga el fondo
-pygame.display.set_caption("salvar.mob()")
-clock=pygame.time.Clock()
-pygame.mouse.set_visible(False)
-
-#iniciar_texto= pygame.image.load("iniciar.png")
-
-
-
 # Personaje
-
 class personaje (pygame.sprite.Sprite):       #herencia de sprites de pygame
     def __init__(self, ancho, alto, pos_x, pos_y, color): 
         super().__init__()                                      #inicializamos la herencia
