@@ -12,9 +12,12 @@ pygame.mouse.set_visible(True)
 fondo_color=pygame.Color('grey12')
 
 #TEXTO
-fuente= pygame.font.Font(None, 55)
-Inicio_texto = 'INICIAR'
-rect_inicio=pygame.Rect(330,250,150,40)
+fuente1= pygame.font.Font(None, 45)
+fuente2= pygame.font.Font(None, 30)
+Inicio_texto = 'juego.empezar()'
+Salir_texto = 'juego.salir()'
+rect_inicio=pygame.Rect(x/2-125,y/2-25,250,50)
+rect_salir=pygame.Rect(rect_inicio.x+rect_inicio.x/4-8, rect_inicio.y+70,125,30)
 
 
 
@@ -28,14 +31,38 @@ class jugador(pygame.sprite.Sprite):
           self.image=pygame.Surface([ancho,alto])
           self.image.fill(color)
           self.rect = self.image.get_rect()
-
+          self.rect.center=[pos_x,pos_y]
+          
+          
+     def mover(self):
+          for event in pygame.event.get(self):
+               if event.type==pygame.K_LEFT:
+                    if pygame.event.type ==pygame.K_DOWN:
+                         self.pos_x += self.velocidad
+                    if pygame.event.type == pygame.K_UP:
+                         self.pos_x -= self.velocidad
+          
+               
+        
      
-jug= jugador(10,20, x/3,y-50, (230,230,230))
+jug= jugador(10,20, 100,y-50, (230,230,230))
 cosa= pygame.sprite.Group()
 cosa.add(jug)
 
-enemigo= pygame.Rect(600, 250-15, 20,30 )
-#GRUPOS DE OBJETOS
+class plataforma (pygame.sprite.Sprite):
+     def __init__(self,ancho, alto, pos_x, pos_y, color):
+          super().__init__()
+          self.image=pygame.Surface([ancho,alto])
+          self.image.fill(color)
+          self.rect= self.image.get_rect()
+          self.rect.topleft=[pos_x,pos_y]
+     
+suelo= plataforma(x, 50, 0,460,(0,0,0))
+grupo_plat= pygame.sprite.Group()
+grupo_plat.add(suelo)
+
+
+
 #ESCENARIO
 class Estado_Juego():
     def __init__(self):
@@ -47,12 +74,19 @@ class Estado_Juego():
                 pygame.quit()
                 sys.exit()
             if event.type==pygame.MOUSEBUTTONDOWN:
-                 if rect_inicio.collidepoint(event.pos):
-                      self.state = 'juego_principal'
+                if rect_inicio.collidepoint(event.pos):
+                    self.state = 'juego_principal'
+            if event.type==pygame.MOUSEBUTTONDOWN:
+                if rect_salir.collidepoint(event.pos):
+                    pygame.quit()
+                    sys.exit()
 
         pygame.draw.rect(ventana, (0, 0, 0), rect_inicio, 3)
-        boton_inicio= fuente.render(Inicio_texto,True, (255,0,0))
-        ventana.blit(boton_inicio, (rect_inicio.x +3, rect_inicio.y+3))
+        boton_inicio= fuente1.render(Inicio_texto,True, (255,0,0))
+        ventana.blit(boton_inicio, (rect_inicio.x +5, rect_inicio.y+5))
+        pygame.draw.rect(ventana, (0,0,0), rect_salir,3)
+        boton_salir= fuente2.render(Salir_texto, True, (200,0,0))
+        ventana.blit(boton_salir, (rect_salir.x+5, rect_salir.y+5))
         pygame.display.flip()
          
     def juego_principal(self):
@@ -60,11 +94,18 @@ class Estado_Juego():
                 if event.type==pygame.QUIT:
                     pygame.quit()
                     sys.exit()   
+                if event.type==pygame.K_LEFT:
+                    if pygame.event.type ==pygame.K_DOWN:
+                        jug.pos_x += jug.velocidad
+                    if pygame.event.type == pygame.K_UP:
+                        jug.pos_x -= jug.velocidad
+        
         
         ventana.fill(fondo_color)
         
 
         #pintao
+        grupo_plat.draw(ventana)
         cosa.draw(ventana)
         pygame.display.flip()
 
