@@ -26,26 +26,38 @@ class jugador(pygame.sprite.Sprite):
      def __init__(self, ancho, alto, pos_x, pos_y, color):
           super().__init__()
           self.vida=3
-          self.velocidad=5
-          self.salto=5
+          self.velocidad=0
+          self.salto=0
           self.image=pygame.Surface([ancho,alto])
           self.image.fill(color)
           self.rect = self.image.get_rect()
           self.rect.center=[pos_x,pos_y]
           
-          
-     def mover(self):
-          for event in pygame.event.get(self):
-               if event.type==pygame.K_LEFT:
-                    if pygame.event.type ==pygame.K_DOWN:
-                         self.pos_x += self.velocidad
-                    if pygame.event.type == pygame.K_UP:
-                         self.pos_x -= self.velocidad
+     def moverse(self):
+        for event in pygame.event.get():
+          if event.type==pygame.KEYDOWN:
+                if event.type ==pygame.K_LEFT:
+                    self.velocidad -= 10
+                if event.type == pygame.K_RIGHT:
+                    self.velocidad+= 10
+          if event.type==pygame.KEYUP:
+                          if event.type ==pygame.K_LEFT:
+                              self.velocidad += 10
+                          if event.type == pygame.K_RIGHT:
+                              self.velocidad-= 10
+     def colision(self):
+        self.pos_x += self.velocidad
+        self.pos_y += self.salto
+        if jugador.colliderect(suelo):
+            salto +=0
+        if self.left <=0 or self.right >= x:
+            velocidad += 0
+     
           
                
         
      
-jug= jugador(10,20, 100,y-50, (230,230,230))
+jug= jugador(10,20, 100,y-60, (230,230,230))
 cosa= pygame.sprite.Group()
 cosa.add(jug)
 
@@ -60,6 +72,8 @@ class plataforma (pygame.sprite.Sprite):
 suelo= plataforma(x, 50, 0,460,(0,0,0))
 grupo_plat= pygame.sprite.Group()
 grupo_plat.add(suelo)
+
+#COLISIONES
 
 
 
@@ -94,12 +108,9 @@ class Estado_Juego():
                 if event.type==pygame.QUIT:
                     pygame.quit()
                     sys.exit()   
-                if event.type==pygame.K_LEFT:
-                    if pygame.event.type ==pygame.K_DOWN:
-                        jug.pos_x += jug.velocidad
-                    if pygame.event.type == pygame.K_UP:
-                        jug.pos_x -= jug.velocidad
-        
+                
+        jug.moverse()
+
         
         ventana.fill(fondo_color)
         
