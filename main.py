@@ -25,15 +25,19 @@ rect_salir=pygame.Rect(rect_inicio.x+rect_inicio.x/4-8, rect_inicio.y+70,125,30)
 class jugador(pygame.sprite.Sprite):
      def __init__(self, ancho, alto, pos_x, pos_y, color):
           super().__init__()
-          self.vida=3
+          self.vida= 3
           self.velocidad=0
           self.salto=0
+          self.pos_x = pos_x
+          self.pos_y = pos_y
           self.image=pygame.Surface([ancho,alto])
           self.image.fill(color)
           self.rect = self.image.get_rect()
           self.rect.center=[pos_x,pos_y]
           
      def moverse(self):
+        self.pos_x += self.velocidad
+        self.pos_y += self.salto
         for event in pygame.event.get():
           if event.type==pygame.KEYDOWN:
                 if event.type ==pygame.K_LEFT:
@@ -45,21 +49,43 @@ class jugador(pygame.sprite.Sprite):
                               self.velocidad += 10
                           if event.type == pygame.K_RIGHT:
                               self.velocidad-= 10
-     def colision(self):
-        self.pos_x += self.velocidad
-        self.pos_y += self.salto
-        if jugador.colliderect(suelo):
-            salto +=0
+     def colision(self, obstaculo):
+        if self.rect.colliderect(obstaculo.rect):
+            self.salto = 0
         if self.left <=0 or self.right >= x:
-            velocidad += 0
+            self.velocidad = 0
      
           
-               
-        
-     
+class enemigo(pygame.sprite.Sprite):
+     def __init__(self,ancho, alto, pos_x, pos_y, color, vida, velocidad, daño):
+          super().__init__()
+          self.vida= vida
+          self.daño = daño
+          self.velocidad = velocidad
+          self.pos_x = pos_x
+          self.pos_y = pos_y
+          self.image=pygame.Surface([ancho,alto])
+          self.image.fill(color)
+          self.rect = self.image.get_rect()
+          self.rect.center=[pos_x,pos_y]   
+     def moverse(self):
+          self.pos_x += self.velocidad        
+     def dañar (self, jugador):
+          if self.rect.colliderect(jugador.rect):
+               jugador.vida = jugador.vida - self.daño
+          
+
+
+          
 jug= jugador(10,20, 100,y-60, (230,230,230))
 cosa= pygame.sprite.Group()
 cosa.add(jug)
+
+enem = enemigo(20,30, 700, y-60, (0, 100, 50), 1, 4, 1)
+grupo_enem = pygame.sprite.Group()
+grupo_enem.add(enem)
+
+print("La velocidad del jugador es", jug.velocidad)
 
 class plataforma (pygame.sprite.Sprite):
      def __init__(self,ancho, alto, pos_x, pos_y, color):
@@ -68,6 +94,9 @@ class plataforma (pygame.sprite.Sprite):
           self.image.fill(color)
           self.rect= self.image.get_rect()
           self.rect.topleft=[pos_x,pos_y]
+
+   
+          
      
 suelo= plataforma(x, 50, 0,460,(0,0,0))
 grupo_plat= pygame.sprite.Group()
@@ -109,13 +138,13 @@ class Estado_Juego():
                     pygame.quit()
                     sys.exit()   
                 
-        jug.moverse()
 
         
         ventana.fill(fondo_color)
         
 
         #pintao
+        grupo_enem.draw(ventana)
         grupo_plat.draw(ventana)
         cosa.draw(ventana)
         pygame.display.flip()
@@ -132,9 +161,6 @@ estado_juego= Estado_Juego()
 ## bucle de juego
 while True:
         estado_juego.controlador_escenario()
+        jug.moverse()
+        enem.moverse()
         clock.tick(60)
-
-
-
-
-
