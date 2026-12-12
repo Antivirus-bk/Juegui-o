@@ -26,8 +26,7 @@ class jugador(pygame.sprite.Sprite):
      def __init__(self, ancho, alto, pos_x, pos_y, color):
           super().__init__()
           self.vida= 3
-          self.velocidad=0
-          self.salto=0
+          self.velocidad=5
           self.pos_x = pos_x
           self.pos_y = pos_y
           self.image=pygame.Surface([ancho,alto])
@@ -35,27 +34,28 @@ class jugador(pygame.sprite.Sprite):
           self.rect = self.image.get_rect()
           self.rect.center=[pos_x,pos_y]
           
-     def moverse(self):
-        self.pos_x += self.velocidad
-        self.pos_y += self.salto
-        for event in pygame.event.get():
-          if event.type==pygame.KEYDOWN:
-                if event.type ==pygame.K_LEFT:
-                    self.velocidad -= 10
-                if event.type == pygame.K_RIGHT:
-                    self.velocidad+= 10
-          if event.type==pygame.KEYUP:
-                          if event.type ==pygame.K_LEFT:
-                              self.velocidad += 10
-                          if event.type == pygame.K_RIGHT:
-                              self.velocidad-= 10
+     def mover_derecha(self):
+          self.rect.x += self.velocidad
+
+     def mover_izquierda(self):
+          self.rect.x-=self.velocidad
+     def saltar(self):
+          self.rect.y -=self.velocidad
+
+     def morirse (self):
+          if self.vida == 0:
+            estado_juego.controlador_escenario()
+
+    
      def colision(self, obstaculo):
         if self.rect.colliderect(obstaculo.rect):
             self.salto = 0
         if self.left <=0 or self.right >= x:
             self.velocidad = 0
      
-          
+def gravedad ():
+     if jug.rect.bottom<= suelo.rect.top:
+          jug.rect.y += jug.velocidad
 class enemigo(pygame.sprite.Sprite):
      def __init__(self,ancho, alto, pos_x, pos_y, color, vida, velocidad, daño):
           super().__init__()
@@ -71,7 +71,6 @@ class enemigo(pygame.sprite.Sprite):
      def moverse(self):
           self.pos_x += self.velocidad        
      def dañar (self, jugador):
-          if self.rect.colliderect(jugador.rect):
                jugador.vida = jugador.vida - self.daño
           
 
@@ -137,17 +136,25 @@ class Estado_Juego():
                 if event.type==pygame.QUIT:
                     pygame.quit()
                     sys.exit()   
-                
+                gravedad()
+                teclas= pygame.key.get_pressed()
 
-        
-        ventana.fill(fondo_color)
-        
+                if teclas[pygame.K_d]:
+                     jug.mover_derecha()
+                if teclas[pygame.K_a]:
+                     jug.mover_izquierda()
+                if teclas[pygame.K_w]:
+                     jug.saltar()
+                if enem.rect.colliderect(jug.rect):
+                     enem.dañar()
+                jug.morirse()
 
         #pintao
+        ventana.fill(fondo_color)
         grupo_enem.draw(ventana)
         grupo_plat.draw(ventana)
         cosa.draw(ventana)
-        pygame.display.flip()
+        pygame.display.update()
 
     def controlador_escenario(self):
          if self.state =='juego_principal':
@@ -161,6 +168,4 @@ estado_juego= Estado_Juego()
 ## bucle de juego
 while True:
         estado_juego.controlador_escenario()
-        jug.moverse()
-        enem.moverse()
         clock.tick(60)
