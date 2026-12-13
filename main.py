@@ -40,51 +40,44 @@ class jugador(pygame.sprite.Sprite):
      def mover_izquierda(self):
           self.rect.x-=self.velocidad
      def saltar(self):
-          self.rect.y -=self.velocidad
+          self.rect.y -=self.velocidad*5
 
      def morirse (self):
           if self.vida == 0:
             estado_juego.controlador_escenario()
-
-    
-     def colision(self, obstaculo):
-        if self.rect.colliderect(obstaculo.rect):
-            self.salto = 0
-        if self.left <=0 or self.right >= x:
-            self.velocidad = 0
      
 def gravedad ():
      if jug.rect.bottom<= suelo.rect.top:
           jug.rect.y += jug.velocidad
-class enemigo(pygame.sprite.Sprite):
-     def __init__(self,ancho, alto, pos_x, pos_y, color, vida, velocidad, daño):
-          super().__init__()
-          self.vida= vida
-          self.daño = daño
-          self.velocidad = velocidad
-          self.pos_x = pos_x
-          self.pos_y = pos_y
-          self.image=pygame.Surface([ancho,alto])
-          self.image.fill(color)
-          self.rect = self.image.get_rect()
-          self.rect.center=[pos_x,pos_y]   
-     def moverse(self):
-          self.pos_x += self.velocidad        
-     def dañar (self, jugador):
-               jugador.vida = jugador.vida - self.daño
-          
+
+color_enemigos=(0, 100, 50)
+enemigo_imagen= pygame.Surface([20,30])
+lista_ene = []
+
+SPAWENEM=pygame.USEREVENT
+pygame.time.set_timer(SPAWENEM, 2500)
+
+def crear_enem():
+     novo_enem = enemigo_imagen.get_rect(midtop=(400,250))  
+     return novo_enem
+def moverse_enemigos(enemigos):
+     for enemigo in enemigos:
+          enemigo.centerx -= 5
+     return enemigos
 
 
-          
+
+def draw_enemigo(enemigos):
+     for enemigo in enemigos:
+          ventana.blit(enemigo_imagen,enemigo)
+
+
+
 jug= jugador(10,20, 100,y-60, (230,230,230))
 cosa= pygame.sprite.Group()
 cosa.add(jug)
 
-enem = enemigo(20,30, 700, y-60, (0, 100, 50), 1, 4, 1)
-grupo_enem = pygame.sprite.Group()
-grupo_enem.add(enem)
 
-print("La velocidad del jugador es", jug.velocidad)
 
 class plataforma (pygame.sprite.Sprite):
      def __init__(self,ancho, alto, pos_x, pos_y, color):
@@ -100,8 +93,6 @@ class plataforma (pygame.sprite.Sprite):
 suelo= plataforma(x, 50, 0,460,(0,0,0))
 grupo_plat= pygame.sprite.Group()
 grupo_plat.add(suelo)
-
-#COLISIONES
 
 
 
@@ -133,25 +124,33 @@ class Estado_Juego():
          
     def juego_principal(self):
         for event in pygame.event.get():
+               
                 if event.type==pygame.QUIT:
                     pygame.quit()
                     sys.exit()   
                 gravedad()
+                
+                     
                 teclas= pygame.key.get_pressed()
-
+                    
                 if teclas[pygame.K_d]:
-                     jug.mover_derecha()
+                    jug.mover_derecha()
                 if teclas[pygame.K_a]:
-                     jug.mover_izquierda()
+                    jug.mover_izquierda()
                 if teclas[pygame.K_w]:
-                     jug.saltar()
-                if enem.rect.colliderect(jug.rect):
-                     enem.dañar()
-                jug.morirse()
+                    jug.saltar()
+    
+                if jug.vida==0:
+                     self.state= 'intro'
+                if event.type==SPAWENEM:
+                    
+                     lista_ene.append(crear_enem())
+                     print(lista_ene)
+        moverse_enemigos(lista_ene)    
+        draw_enemigo(lista_ene)
 
         #pintao
         ventana.fill(fondo_color)
-        grupo_enem.draw(ventana)
         grupo_plat.draw(ventana)
         cosa.draw(ventana)
         pygame.display.update()
